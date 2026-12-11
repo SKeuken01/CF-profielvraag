@@ -142,6 +142,7 @@ h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;line-heigh
 .shot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:108px;border:2px dashed var(--red);border-radius:16px;background:var(--card);color:var(--ink);font:500 19px Barlow,sans-serif;cursor:pointer;overflow:hidden;margin-bottom:22px;padding:14px}
 .shot.has{min-height:150px;border-style:solid}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pick{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.pick button{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--red);color:#fff;font:600 16px Barlow,sans-serif;cursor:pointer}.pick button+button{background:#3d3d3d}.pick button:focus-visible{outline:3px solid #fff;outline-offset:2px}.shot.has .pick{margin-top:auto}.shot .ph{font-weight:500}
 .shot .chg{position:relative;background:rgba(0,0,0,.65);border-radius:10px;padding:6px 12px;font-size:15px;margin-top:auto}
 .f{margin-bottom:20px}
 .f label{display:block;font-weight:500;font-size:19px;margin-bottom:8px}.f .opt{font-weight:400;color:var(--sub);font-size:.85em}
@@ -168,12 +169,13 @@ h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;line-heigh
 
 
 <input type="file" id="file" accept="image/*" capture="environment" hidden>
+<input type="file" id="file2" accept="image/*" hidden>
 
 <script>
 {
 const S={photo:'',materiaal:'',anders:'',gebruik:'',afmeting:'',meter:'',naam:'',bedrijf:'',contact:''};
 let cur='start',editing=false;
-const body=document.getElementById('body'),foot=document.getElementById('foot'),prog=document.getElementById('prog'),file=document.getElementById('file');
+const body=document.getElementById('body'),foot=document.getElementById('foot'),prog=document.getElementById('prog'),file=document.getElementById('file'),file2=document.getElementById('file2');
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fld=(id,label,extra='')=>`<div class="f" id="f-${id}"><label for="${id}">${label}</label><input id="${id}" value="${esc(S[id])}" ${extra}></div>`;
 const btns=(main,attr,back=true)=>`<button class="btn" ${attr}>${main}</button>${back?'<button class="link" data-back>Terug</button>':''}`;
@@ -183,7 +185,9 @@ const V={
    <ol class="steps"><li>Maak een foto van het profiel</li><li>Vul uw gegevens in</li><li>Controleer en verzend</li></ol>`,
    f:btns('Aanvraag starten','data-go="profiel"',false)}),
  profiel:()=>({b:`<h2>Het profiel</h2>
-   <button class="shot${S.photo?' has':''}" id="shot" type="button">${S.photo?`<img src="${S.photo}" alt="Foto van het profiel"><span class="chg">Andere foto maken</span>`:(document.body.classList.contains('desk')?'Klik om een foto te uploaden':'Tik om een foto te maken')}</button>
+   ${document.body.classList.contains('desk')
+     ? `<button class="shot${S.photo?' has':''}" id="shot" type="button" data-pick="gal">${S.photo?`<img src="${S.photo}" alt="Foto van het profiel"><span class="chg">Andere foto kiezen</span>`:'Klik om een foto te uploaden'}</button>`
+     : `<div class="shot${S.photo?' has':''}" id="shot">${S.photo?`<img src="${S.photo}" alt="Foto van het profiel">`:'<span class="ph">Foto van het profiel</span>'}<div class="pick"><button type="button" data-pick="cam">${S.photo?'Nieuwe foto':'Foto maken'}</button><button type="button" data-pick="gal">Uit galerij</button></div></div>`}
    ${fld('gebruik','Toepassing:','placeholder="Bijv. afwerking kozijn"')}
    ${fld('afmeting','Afmetingen (mm):','placeholder="Bijv. 20 x 20 x 2" inputmode="text"')}
    <div class="f" id="f-materiaal"><label for="materiaal">Materiaal:</label><select id="materiaal">${['','PVC hard','PVC zacht','ABS','PP','PC','PMMA','PETG','ASA','TPU','Anders','Weet ik niet'].map(o=>`<option value="${o}"${S.materiaal===o?' selected':''}${o?'':' disabled'}>${o||'Kies een materiaal'}</option>`).join('')}</select></div>
@@ -215,9 +219,11 @@ function show(v){
  const n=['profiel','gegevens','controle'].indexOf(v);
  prog.classList.toggle('hide',n<0);[...prog.children].forEach((i,x)=>i.classList.toggle('on',x<=n));
  const ms=document.getElementById('materiaal');if(ms)ms.onchange=()=>{const w=document.getElementById('andersWrap');w.hidden=ms.value!=='Anders';if(!w.hidden)document.getElementById('anders').focus();shrink()};
- const sh=document.getElementById('shot');if(sh)sh.onclick=()=>{save();file.click()};
+
 }
-file.onchange=()=>{const f=file.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{S.photo=e.target.result;show('profiel')};rd.readAsDataURL(f);file.value=''};
+const onPick=inp=>()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{S.photo=e.target.result;show('profiel')};rd.readAsDataURL(f);inp.value=''};
+file.onchange=onPick(file);file2.onchange=onPick(file2);
+body.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;save();(b.dataset.pick==='cam'?file:file2).click()});
 function goBack(){save();if(editing){editing=false;show('controle');return}const i=order.indexOf(cur);if(i>0)show(order[i-1])}
 foot.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-back'))return goBack();
