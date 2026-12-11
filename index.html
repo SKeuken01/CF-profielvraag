@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CF ProfielVraag – prototype</title>
-<meta name="claude:search" content="Klikbaar app-prototype in donkere stijl op een witte achtergrond waarmee een klant een ontbrekend kunststofprofiel aanvraagt: foto maken, gebruik en meters per maand invullen, contactgegevens invullen, controleren en versturen. Op een laptop staat de app in een telefoonkader, op een telefoon vult hij het scherm. Onderaan staat een ontwerp voor een kaartje met QR-code voor op de bouwplaats.">
+<meta name="claude:search" content="Klikbaar app-prototype in donkere stijl op een witte achtergrond waarmee een klant een ontbrekend kunststofprofiel aanvraagt: foto maken, toepassing, afmetingen, materiaal en meters per maand invullen, contactgegevens invullen, controleren en versturen. Op een laptop staat de app in een telefoonkader, op een telefoon vult hij het scherm. Onderaan staat een ontwerp voor een kaartje met QR-code voor op de bouwplaats.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -94,7 +94,7 @@ h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;line-heigh
 .desk .steps{align-content:center}
 .desk .scr[data-v=profiel]{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;align-content:start}
 .desk .scr[data-v=profiel]>h2,.desk .scr[data-v=controle]>h2{grid-column:1/-1}
-.desk .scr[data-v=profiel] .shot{grid-row:span 5;height:100%;min-height:320px;margin:0}
+.desk .scr[data-v=profiel] .shot{grid-row:span 7;height:100%;min-height:320px;margin:0}
 .desk .scr[data-v=gegevens]{max-width:540px}
 .desk .scr[data-v=controle]{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
 .desk .scr[data-v=controle] .sum{margin:0}
@@ -171,7 +171,7 @@ h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;line-heigh
 
 <script>
 {
-const S={photo:'',materiaal:'',anders:'',gebruik:'',meter:'',naam:'',bedrijf:'',contact:''};
+const S={photo:'',materiaal:'',anders:'',gebruik:'',afmeting:'',meter:'',naam:'',bedrijf:'',contact:''};
 let cur='start',editing=false;
 const body=document.getElementById('body'),foot=document.getElementById('foot'),prog=document.getElementById('prog'),file=document.getElementById('file');
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -184,12 +184,13 @@ const V={
    f:btns('Aanvraag starten','data-go="profiel"',false)}),
  profiel:()=>({b:`<h2>Het profiel</h2>
    <button class="shot${S.photo?' has':''}" id="shot" type="button">${S.photo?`<img src="${S.photo}" alt="Foto van het profiel"><span class="chg">Andere foto maken</span>`:(document.body.classList.contains('desk')?'Klik om een foto te uploaden':'Tik om een foto te maken')}</button>
-   ${fld('gebruik','Waarvoor gebruikt u het profiel?')}
+   ${fld('gebruik','Toepassing:','placeholder="Bijv. afwerking kozijn"')}
+   ${fld('afmeting','Afmetingen (mm):','placeholder="Bijv. 20 x 20 x 2" inputmode="text"')}
    <div class="f" id="f-materiaal"><label for="materiaal">Materiaal:</label><select id="materiaal">${['','PVC hard','PVC zacht','ABS','PP','PC','PMMA','PETG','ASA','TPU','Anders','Weet ik niet'].map(o=>`<option value="${o}"${S.materiaal===o?' selected':''}${o?'':' disabled'}>${o||'Kies een materiaal'}</option>`).join('')}</select></div>
    <div id="andersWrap"${S.materiaal==='Anders'?'':' hidden'}>${fld('anders','Welk materiaal?','placeholder="Bijv. aluminium, rubber"')}</div>
    ${fld('meter','Meter per maand:','inputmode="numeric"')}
    <p class="err-msg" id="err" hidden></p>`,
-   f:btns(editing?'Opslaan':'Volgende','data-next="gegevens" data-req="materiaal,gebruik,meter" data-msg="Kies het materiaal en vul het gebruik en het aantal meters in."')}),
+   f:btns(editing?'Opslaan':'Volgende','data-next="gegevens" data-req="gebruik,afmeting,materiaal,meter" data-msg="Vul de toepassing, afmetingen, het materiaal en het aantal meters in."')}),
  gegevens:()=>({b:`<h2>Uw gegevens</h2>
    ${fld('naam','Naam:','autocomplete="name"')}
    ${fld('bedrijf','Bedrijfsnaam:','autocomplete="organization"')}
@@ -198,7 +199,7 @@ const V={
    f:btns(editing?'Opslaan':'Volgende','data-next="controle" data-req="naam,bedrijf,contact" data-msg="Vul uw naam, bedrijfsnaam en e-mail of telefoon in."')}),
  controle:()=>{const d=(k,v)=>`<dt>${k}</dt><dd>${v?esc(v):'–'}</dd>`;
   return{b:`<h2>Controleer</h2>
-   <div class="sum"><h3>Het profiel <button data-edit="profiel">Wijzigen</button></h3>${S.photo?`<img src="${S.photo}" alt="">`:''}<dl>${S.photo?'':d('Foto:','Geen foto')}${d('Materiaal:',S.materiaal==='Anders'?(S.anders||'Anders'):S.materiaal)}${d('Gebruik:',S.gebruik)}${d('Meter per maand:',S.meter)}</dl></div>
+   <div class="sum"><h3>Het profiel <button data-edit="profiel">Wijzigen</button></h3>${S.photo?`<img src="${S.photo}" alt="">`:''}<dl>${S.photo?'':d('Foto:','Geen foto')}${d('Materiaal:',S.materiaal==='Anders'?(S.anders||'Anders'):S.materiaal)}${d('Toepassing:',S.gebruik)}${d('Afmetingen:',S.afmeting?S.afmeting+' mm':'')}${d('Meter per maand:',S.meter)}</dl></div>
    <div class="sum"><h3>Uw gegevens <button data-edit="gegevens">Wijzigen</button></h3><dl>${d('Naam:',S.naam)}${d('Bedrijfsnaam:',S.bedrijf)}${d('E-mail of telefoon:',S.contact)}</dl></div>`,
    f:btns('Aanvraag verzenden','data-go="klaar"')}},
  klaar:()=>({b:`<div class="done"><div class="check"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
@@ -207,7 +208,7 @@ const V={
    <div class="next"><h3>Wat gebeurt er nu?</h3><ol><li>CF bekijkt uw aanvraag.</li><li>CF zoekt uit of het profiel leverbaar is.</li><li>U krijgt bericht met prijs en levertijd.</li></ol></div></div>`,
    f:btns('Nieuwe aanvraag','data-reset',false)})
 };
-function shrink(){const sc=body.querySelector('.scr');if(!sc)return;sc.style.zoom='';const av=body.clientHeight-parseFloat(getComputedStyle(body).paddingTop)-parseFloat(getComputedStyle(body).paddingBottom);let z=1;while(body.scrollHeight>body.clientHeight+1&&z>.5){z-=.03;sc.style.zoom=z.toFixed(2)}}
+function shrink(){const sc=body.querySelector('.scr');if(!sc)return;sc.style.zoom='';const av=body.clientHeight-parseFloat(getComputedStyle(body).paddingTop)-parseFloat(getComputedStyle(body).paddingBottom);let z=1;while(body.scrollHeight>body.clientHeight+1&&z>.5){z-=.03;sc.style.zoom=z.toFixed(2)}body.style.overflowY=body.scrollHeight>body.clientHeight+1?'auto':'hidden';}
 function save(){for(const k of Object.keys(S)){const el=document.getElementById(k);if(el)S[k]=el.value.trim()}}
 function show(v){
  cur=v;const r=V[v]();body.innerHTML=`<div class="scr" data-v="${v}">${r.b}</div>`;foot.innerHTML=r.f;body.scrollTop=0;requestAnimationFrame(shrink);
